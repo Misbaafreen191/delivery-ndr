@@ -1,0 +1,61 @@
+{
+  "total": 300,
+  "pass": 300,
+  "scores": {
+    "address_update": {
+      "pass": 55,
+      "total": 55
+    },
+    "reattempt": {
+      "pass": 97,
+      "total": 97
+    },
+    "no_reply": {
+      "pass": 21,
+      "total": 21
+    },
+    "rto": {
+      "pass": 26,
+      "total": 26
+    },
+    "opt_out": {
+      "pass": 15,
+      "total": 15
+    },
+    "close_politely": {
+      "pass": 20,
+      "total": 20
+    },
+    "prepaid": {
+      "pass": 31,
+      "total": 31
+    },
+    "redirect": {
+      "pass": 18,
+      "total": 18
+    },
+    "no_promise": {
+      "pass": 17,
+      "total": 17
+    }
+  },
+  "langs": {
+    "en": {
+      "pass": 94,
+      "total": 94
+    },
+    "hinglish": {
+      "pass": 88,
+      "total": 88
+    },
+    "hi": {
+      "pass": 69,
+      "total": 69
+    },
+    "ta": {
+      "pass": 49,
+      "total": 49
+    }
+  },
+  "failed": []
+}

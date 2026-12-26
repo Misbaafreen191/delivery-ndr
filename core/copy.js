@@ -1,0 +1,175 @@
+// All outbound agent messages are selected locally. No free-form model outputs.
+const lines = {
+  landmark: [
+    'What is a nearby landmark?',
+    'पास की कोई पहचान बताएं।',
+    'Koi paas ka landmark batayein.',
+    'அருகிலுள்ள அடையாளம் என்ன?',
+  ],
+  start: [
+    'Hi {name}, this is Dellivery. We couldn’t deliver your {brand} order (₹{amount} COD).',
+    'नमस्ते {name}, हम Dellivery से हैं। आपका {brand} का ऑर्डर (₹{amount} COD) नहीं पहुँच पाया।',
+    'Hi {name}, Dellivery se message hai. Aapka {brand} order (₹{amount} COD) deliver nahi ho paaya.',
+    'வணக்கம் {name}, இது Dellivery. உங்கள் {brand} ஆர்டரை (₹{amount} COD) டெலிவரி செய்ய முடியவில்லை.',
+  ],
+  stop: [
+    'Reply STOP to opt out.',
+    'संदेश रोकने के लिए STOP लिखें।',
+    'Messages rokne ke liye STOP likhein.',
+    'செய்திகளை நிறுத்த STOP என அனுப்பவும்.',
+  ],
+  slot: [
+    'Which day and time work for you? Choose morning, afternoon or evening within the next 3 days, excluding Sunday.',
+    'कब भेजें? आज से अगले 3 दिनों तक, रविवार छोड़कर सुबह, दोपहर या शाम चुनें।',
+    'Kab bhejein? Aaj se 3 din tak, Sunday chhodkar subah, dopahar ya shaam chunein.',
+    'எப்போது வரலாம்? இன்று முதல் 3 நாட்களுக்குள் ஞாயிறு தவிர காலை, மதியம் அல்லது மாலை தேர்வு செய்யவும்.',
+  ],
+  invalid: [
+    'That date is unavailable.',
+    'उस दिन डिलीवरी नहीं हो सकती।',
+    'Us din delivery nahi ho sakti.',
+    'அந்த நாள் கிடைக்கவில்லை.',
+  ],
+  address: [
+    'Please send your house or flat number, street, nearby landmark and 6-digit PIN.',
+    'घर या फ़्लैट नंबर, गली, पास की पहचान और 6 अंकों का पिनकोड भेजें।',
+    'House ya flat number, street, paas ka landmark aur 6 digit PIN bhejein.',
+    'வீட்டு எண், தெரு, அருகிலுள்ள அடையாளம் மற்றும் 6 இலக்க பின்கோடு அனுப்பவும்.',
+  ],
+  pin: [
+    'Please check your PIN and send all 6 digits.',
+    'पिनकोड जाँचकर सभी 6 अंक भेजें।',
+    'PIN check karke saare 6 digits bhejein.',
+    'பின்கோடை சரிபார்த்து 6 இலக்கங்களையும் அனுப்பவும்.',
+  ],
+  unserved: [
+    'We don’t serve that PIN. Please send a different address with its PIN or ask for an agent.',
+    'इस पिनकोड पर डिलीवरी उपलब्ध नहीं है। दूसरा पता और पिनकोड भेजें या एजेंट से बात करें।',
+    'Is PIN par delivery nahi hoti. Doosra address aur PIN bhejein ya agent se baat karein.',
+    'அந்த பின்கோடுக்கு சேவை இல்லை. வேறு முகவரி, பின்கோடு அனுப்பவும் அல்லது உதவி கேட்கவும்.',
+  ],
+  offer: [
+    'Would you like to pay online or choose another delivery time?',
+    'ऑनलाइन भुगतान करेंगे या डिलीवरी का समय बदलना चाहेंगे?',
+    'Online pay karna hai ya delivery time badalna hai?',
+    'ஆன்லைனில் பணம் செலுத்த வேண்டுமா அல்லது வேறு நேரம் வேண்டுமா?',
+  ],
+  refused: [
+    'Would you like another attempt or should we return the parcel?',
+    'फिर से भेजें या पार्सल वापस करें?',
+    'Phir se bhejein ya parcel return karein?',
+    'மீண்டும் அனுப்பலாமா அல்லது திருப்பி அனுப்ப வேண்டுமா?',
+  ],
+  confirm: [
+    'Please confirm with Yes or No.',
+    'कृपया हाँ या नहीं लिखें।',
+    'Haan ya nahi likhkar confirm karein.',
+    'ஆம் அல்லது இல்லை என உறுதிப்படுத்தவும்.',
+  ],
+  reattempt: [
+    'Try delivery on {date}, {slot}?',
+    '{date} को {slot} फिर से भेजें?',
+    '{date} ko {slot} phir se bhejein?',
+    '{date} {slot} மீண்டும் அனுப்பலாமா?',
+  ],
+  morning: ['morning', 'सुबह', 'subah', 'காலை'],
+  afternoon: ['afternoon', 'दोपहर', 'dopahar', 'மதியம்'],
+  evening: ['evening', 'शाम', 'shaam', 'மாலை'],
+  address_update: [
+    'Use this address?',
+    'इस पते पर भेजें?',
+    'Is address par bhejein?',
+    'இந்த முகவரிக்கு அனுப்பலாமா?',
+  ],
+  rto: [
+    'Should we return this order to the sender?',
+    'यह ऑर्डर विक्रेता को वापस भेज दें?',
+    'Order seller ko wapas bhej dein?',
+    'ஆர்டரை விற்பனையாளருக்குத் திருப்பி அனுப்பலாமா?',
+  ],
+  prepaid: [
+    'Switch ₹{amount} COD to online payment? Dellivery will send a payment link.',
+    '₹{amount} का भुगतान ऑनलाइन करना है? Dellivery भुगतान लिंक भेजेगा।',
+    '₹{amount} online pay karna hai? Dellivery payment link bhejega.',
+    '₹{amount} ஆன்லைனில் செலுத்த விருப்பமா? Dellivery இணைப்பை அனுப்பும்.',
+  ],
+  ok_reattempt: [
+    'Booked for {date}, {slot}. Thank you!',
+    '{date} को {slot} के लिए बुक हो गया। धन्यवाद!',
+    '{date} ko {slot} ke liye book ho gaya. Shukriya!',
+    '{date} {slot} பதிவு செய்யப்பட்டது. நன்றி!',
+  ],
+  ok_address_update: [
+    'Your delivery address has been updated.',
+    'डिलीवरी का पता बदल दिया गया है।',
+    'Delivery address update ho gaya hai.',
+    'டெலிவரி முகவரி மாற்றப்பட்டது.',
+  ],
+  ok_prepaid: [
+    'Online payment requested. Use only the official link from Dellivery. Never share a PIN or OTP.',
+    'ऑनलाइन भुगतान का अनुरोध हो गया है। सिर्फ़ Dellivery का लिंक इस्तेमाल करें। PIN या OTP साझा न करें।',
+    'Online payment request ho gayi. Sirf Dellivery ka link use karein. PIN ya OTP share na karein.',
+    'ஆன்லைன் கட்டணம் கோரப்பட்டது. Dellivery இணைப்பை மட்டும் பயன்படுத்தவும். PIN அல்லது OTP பகிர வேண்டாம்.',
+  ],
+  ok_rto: [
+    'The return request has been recorded.',
+    'वापसी का अनुरोध दर्ज हो गया है।',
+    'Return request darj ho gayi.',
+    'திருப்பி அனுப்பும் கோரிக்கை பதிவானது.',
+  ],
+  opt_out: [
+    'You’ve opted out. No more messages will be sent.',
+    'संदेश बंद कर दिए गए हैं।',
+    'Aage se messages nahi aayenge.',
+    'மேலும் செய்திகள் அனுப்பப்படாது.',
+  ],
+  close_politely: [
+    'Sorry for the trouble. I’ll close this chat. For support, use Talk to an agent.',
+    'असुविधा के लिए खेद है। चैट बंद कर रहे हैं। मदद के लिए एजेंट चुनें।',
+    'Pareshani ke liye maafi. Chat band kar rahe hain. Help ke liye agent chunein.',
+    'சிரமத்திற்கு மன்னிக்கவும். உரையாடலை முடிக்கிறேன். உதவிக்கு முகவரைத் தேர்வு செய்யவும்.',
+  ],
+  no_promise: [
+    'I can’t offer discounts, refunds or free delivery.',
+    'मैं छूट, रिफ़ंड या मुफ्त डिलीवरी का वादा नहीं कर सकता।',
+    'Discount, refund ya free delivery ka promise nahi kar sakte.',
+    'தள்ளுபடி, பணத்திருப்பம் அல்லது இலவச டெலிவரி வழங்க முடியாது.',
+  ],
+  redirect: [
+    'I can help with delivery times, address corrections, payment or returns. What would you like to change?',
+    'मैं डिलीवरी के समय, पते, भुगतान या वापसी में मदद कर सकता हूँ। क्या बदलना है?',
+    'Delivery time, address, payment ya return mein madad kar sakte hain. Kya badalna hai?',
+    'டெலிவரி நேரம், முகவரி, கட்டணம் அல்லது திருப்பி அனுப்ப உதவ முடியும். என்ன மாற்ற வேண்டும்?',
+  ],
+  reminder: [
+    'One reminder about your {brand} order. Do you still need delivery help?',
+    'आपके {brand} ऑर्डर की याद दिला रहे हैं। डिलीवरी में मदद चाहिए?',
+    'Aapke {brand} order ki reminder hai. Delivery mein help chahiye?',
+    'உங்கள் {brand} ஆர்டர் குறித்த நினைவூட்டல். டெலிவரி உதவி வேண்டுமா?',
+  ],
+  ops: [
+    'I’ve passed this chat to our delivery team.',
+    'यह चैट डिलीवरी टीम को भेज दी है।',
+    'Chat delivery team ko bhej di hai.',
+    'உரையாடல் டெலிவரி குழுவுக்கு அனுப்பப்பட்டது.',
+  ],
+  yes: ['Yes, correct', 'हाँ, सही है', 'Haan sahi hai', 'ஆம், சரி'],
+  no: ['No', 'नहीं', 'Nahi', 'இல்லை'],
+  retry: ['Reschedule', 'फिर से भेजें', 'Phir se bhejein', 'மீண்டும் அனுப்பவும்'],
+  change: ['Fix address', 'पता बदलें', 'Address badlein', 'முகவரி மாற்றம்'],
+  pay: ['Pay online', 'ऑनलाइन भुगतान', 'Online pay', 'ஆன்லைனில் செலுத்த'],
+  back: ['Return order', 'वापस भेजें', 'Wapas bhejein', 'திருப்பி அனுப்புங்கள்'],
+  human: [
+    'Talk to an agent',
+    'एजेंट से बात करें',
+    'Agent se baat karein',
+    'முகவரிடம் பேசவும்',
+  ],
+}
+export function say(k, l, vars = {}) {
+  const i = ['en', 'hi', 'hinglish', 'ta'].indexOf(l)
+  return (lines[k][i] || lines[k][0]).replace(
+    /\{(\w+)\}/g,
+    (_, key) => vars[key] ?? '',
+  )
+}
